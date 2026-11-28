@@ -84,7 +84,10 @@ comparative benchmark. A [limited alpha wire comparison](../acceptance/library/a
 passed for the listed fixtures and rejection cases; it is not a universal
 compatibility proof. A scoped existing Rust application was tested with an
 earlier Git revision on hosted Intel macOS, not through its graphical UI; the
-newer pinned Git revision's exact fetch has not been independently exercised.
+newer pinned Git revision's exact fetch has not been independently exercised. A [Norway attempt](../acceptance/library/pinned-git-consumer-admission-20261128.json)
+was refused before the consumer started because the existing retention limit
+did not have room for its declared 1 GB reservation. The reservation was
+released; the Git fetch remains unverified.
 
 The [library guide](../guides/rust-library.md) and
 [migration guide](../guides/rust-library-migration.md) describe usage and
