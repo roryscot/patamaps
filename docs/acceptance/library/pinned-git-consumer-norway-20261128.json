@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "hostArchitecture": "x86_64",
+  "revision": "303c9f53d3565984a5dd0da5ccfd931febc2f448",
+  "commands": [
+    "cargo generate-lockfile",
+    "cargo run --locked --jobs 2"
+  ],
+  "features": "default-features = false",
+  "result": "independent Rust consumer checked and edited its graph",
+  "resolvedPackages": [
+    "patamaps-core",
+    "patamaps-contracts"
+  ],
+  "resolvedGitRevisionVerifiedFromLockfile": true,
+  "cache": "Existing partial Cargo Git cache and target directory reused; first-ever cold fetch was not measured.",
+  "reservationBytes": 850000000,
+  "reservationId": "aa799ea4-4506-4f34-a58c-989b74932b02",
+  "reservationReleased": true,
+  "supervisorExitCode": 0,
+  "warnings": [
+    "Cargo skipped a duplicate historical patamaps-contracts manifest in a parity evidence directory in favor of the root crate.",
+    "rust-objcopy could not load libLLVM for debug stripping; compilation and execution completed successfully."
+  ],
+  "limitations": "This verifies a native-only example using the pinned Git revision, not a published registry install, a cold build, application UI, or broad compatibility."
+}
