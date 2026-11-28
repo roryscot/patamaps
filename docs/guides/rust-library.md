@@ -19,13 +19,12 @@ patamaps-core = { git = "https://github.com/roryscot/patamaps.git", rev = "303c9
 
 Use Rust 1.99 or newer and commit your application's `Cargo.lock` to retain the
 resolved dependencies. Cargo needs network access for the first fetch; checking
-and querying an in-memory graph do not need network access. An earlier revision (`40a0ef9`) compiled as a Git dependency in a hosted Intel
-macOS Rust application and passed focused integration tests. The newer pinned
-revision includes the registry fix, tested from the checkout and packaged
-archives; its exact Git fetch has not been separately tested. The application
-UI was not exercised, and an earlier Git fetch on Norway was interrupted by its
-guard. A Git revision
-is a source snapshot, not a published release or stability guarantee.
+and querying an in-memory graph do not need network access. The pinned revision
+passed a [native-only Git consumer check on Norway](../acceptance/library/pinned-git-consumer-norway-20261128.json)
+using an existing partial Git cache and target directory. An earlier revision
+(`40a0ef9`) passed focused integration tests in a hosted Intel macOS Rust
+application; its UI was not exercised. A Git revision is a source snapshot, not
+a published release or stability guarantee.
 
 Alternatively, for a local checkout, add a path dependency to your project's `Cargo.toml`.
 Adjust the path so it points to `crates/patamaps-core` in your Patamaps

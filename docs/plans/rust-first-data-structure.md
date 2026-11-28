@@ -83,11 +83,11 @@ ran on Norway with cached registry sources. It is a single measurement, not a
 comparative benchmark. A [limited alpha wire comparison](../acceptance/library/alpha-wire-compat-20261127.json)
 passed for the listed fixtures and rejection cases; it is not a universal
 compatibility proof. A scoped existing Rust application was tested with an
-earlier Git revision on hosted Intel macOS, not through its graphical UI; the
-newer pinned Git revision's exact fetch has not been independently exercised. A [Norway attempt](../acceptance/library/pinned-git-consumer-admission-20261128.json)
-was refused before the consumer started because the existing retention limit
-did not have room for its declared 1 GB reservation. The reservation was
-released; the Git fetch remains unverified.
+earlier Git revision on hosted Intel macOS, not through its graphical UI. The
+[pinned Git revision](../acceptance/library/pinned-git-consumer-norway-20261128.json)
+subsequently passed a native-only consumer on Norway with a partial Git cache
+and target directory reused. An earlier [1 GB reservation attempt](../acceptance/library/pinned-git-consumer-admission-20261128.json)
+was refused before the consumer started; both reservations were released.
 
 The [library guide](../guides/rust-library.md) and
 [migration guide](../guides/rust-library-migration.md) describe usage and
