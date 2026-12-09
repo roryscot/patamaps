@@ -25,7 +25,7 @@
     "Cargo warned that serde 1.0.229, serde_core 1.0.229 and serde_derive 1.0.229 in the workspace lockfile were yanked.",
     "rust-objcopy could not load libLLVM for debug stripping; consumer completed successfully."
   ],
-  "limitations": "Publish used --no-verify; earlier source and extracted-package consumers passed. Registry consumers reused existing caches and target artifacts; no cold build is established.",
+  "limitations": "Publish used --no-verify; earlier source and extracted-package consumers passed. The fresh-target registry consumer reused downloaded Cargo sources; no fully cold download is established.",
   "failures": "Initial contracts guard lacked Docker socket; initial core guard volume query timed out. Both failed before upload; subsequent guarded attempts published successfully.",
   "registryConsumerReservation": "700492d8-5be9-44c5-8793-0766972f6720",
   "registryConsumerSerdeResolution": {
@@ -56,5 +56,20 @@
     "recovery": "Three preflight and three locked recovery snapshots confirmed the owned group absent and no matching processes, files, or containers; the unrelated running container remained untouched.",
     "warning": "Guard reported EPERM during process-group check; failure and partial outputs preserved.",
     "limits": "This attempt does not establish a fresh-target build pass; earlier cached-target registry consumers passed."
+  },
+  "freshTargetRetry": {
+    "status": "passed",
+    "features": "default-features=false",
+    "commands": [
+      "cargo generate-lockfile",
+      "cargo run --locked --jobs 2"
+    ],
+    "source": "Both crates resolved from crates.io at version 0.1.0; registry source caches reused, compiled target directory new.",
+    "result": "Graph example created, checked, queried and edited a graph.",
+    "reservationBytes": 1500000000,
+    "reservationId": "ff402baa-576b-4eb5-ba88-c02611352184",
+    "reservationReleased": true,
+    "warning": "rust-objcopy could not load libLLVM for debug stripping; build and execution passed.",
+    "limitations": "Not a fully cold network download, benchmark, or legacy-specific API test; earlier failed attempt preserved."
   }
 }
