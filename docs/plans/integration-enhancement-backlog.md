@@ -2,8 +2,9 @@
 
 Owner scope revision: 2026-10-21. The product stopping boundary is the
 [C01–C19 native capability goal](../../BUILD_PLAN.md), with its identified-source
-acceptance and explicit compatibility limits. The separate Intel adoption goal remains active and uses this backlog for priorities.
-These tasks are not prerequisites for the capability milestone. Existing
+acceptance and explicit compatibility limits. The owner has deferred the broader Intel adoption work to this backlog while
+prioritizing the Rust library. These tasks are not prerequisites for using the
+library or for the capability milestone. Existing
 implementations, failed runs and evidence are preserved.
 
 The [former adoption plan](2026-10-15-general-project-adoption.md) retains detailed

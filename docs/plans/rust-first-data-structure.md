@@ -70,7 +70,7 @@ coherent milestones. No deletion or storage-policy change is authorized by
 this plan. If a build cannot be admitted, preserve the implementation and
 report the exact limitation rather than presenting unrun tests as passed.
 
-## Current checkpoint, 2026-11-28
+## Current checkpoint, 2026-12-09
 
 The in-memory graph on-ramp, checked editing, relation lookup and named error
 accessors are implemented. Native-only and default focused tests passed on
@@ -98,7 +98,7 @@ limits. The earlier local `0.1.0` archives predate the registry fix. New
 include the fix and passed native-only and default consumer checks on Norway;
 they were later published as `0.1.0`. A [registry consumer](../acceptance/library/crates-io-0.1.0-20261209.json)
 resolved both crates and ran on Norway. The
-original project-adoption goal remains open in the
+original project-adoption work remains open in the
 [integration backlog](integration-enhancement-backlog.md); its broader gates
 are not prerequisites for the in-process library.
 
