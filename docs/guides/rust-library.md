@@ -17,7 +17,7 @@ patamaps-core = { version = "0.1.0", default-features = false }
 
 Use Rust 1.99 or newer and commit your application's `Cargo.lock` to retain the
 resolved dependencies. Cargo needs network access for the first fetch; checking
-and querying an in-memory graph do not need network access. The pinned revision
+and querying an in-memory graph do not need network access. An earlier pinned Git revision
 passed a [native-only Git consumer check on Norway](../acceptance/library/pinned-git-consumer-norway-20261128.json)
 using an existing partial Git cache and target directory. An earlier revision
 (`40a0ef9`) passed focused integration tests in a hosted Intel macOS Rust

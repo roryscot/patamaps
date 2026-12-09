@@ -1,20 +1,19 @@
-# Move a Rust consumer from the published alpha to the library snapshot
+# Move a Rust consumer from the published alpha to 0.1.0
 
 This guide covers `patamaps-core` and `patamaps-contracts`, not the optional
 CLI, generated bindings, or an automatic migration of persisted data. The
-published `0.1.0-alpha.1` core/contracts and the current `0.1.0` Git snapshot
-are different versions. Version `0.1.0` is now available on crates.io. Pinning a Git
-revision provides reproducible source selection, not a stability guarantee.
+published `0.1.0-alpha.1` and `0.1.0` core/contracts are different versions.
+Version `0.1.0` is available on crates.io.
 
 ## Choose a dependency source
 
 For a consumer that needs the existing legacy APIs, keep the default features
-when moving both crates to the same tested revision:
+when moving both crates to the published version:
 
 ```toml
 [dependencies]
-patamaps-core = { git = "https://github.com/roryscot/patamaps.git", rev = "303c9f53d3565984a5dd0da5ccfd931febc2f448" }
-patamaps-contracts = { git = "https://github.com/roryscot/patamaps.git", rev = "303c9f53d3565984a5dd0da5ccfd931febc2f448" }
+patamaps-core = "0.1.0"
+patamaps-contracts = "0.1.0"
 ```
 
 If the consumer only uses the native in-memory graph, it can use just
@@ -24,11 +23,11 @@ If the consumer only uses the native in-memory graph, it can use just
 Cargo can enable that feature again through feature unification if another
 dependency requests it.
 
-Avoid passing graph records between a registry-sourced alpha dependency and a
-Git-sourced snapshot as if they were the same Rust types. Cargo can resolve
+Avoid passing graph records between a registry-sourced alpha dependency and the
+registry-sourced `0.1.0` release as if they were the same Rust types. Cargo can resolve
 both sources in one dependency graph, but types from distinct crate instances
 are distinct. Align direct core and contracts dependencies on the same source
-and revision, inspect `cargo tree -d`, and commit an application's resulting
+and compatible version, inspect `cargo tree -d`, and commit an application's resulting
 `Cargo.lock`. Other dependencies may still bring their own alpha version.
 
 ## Adapt and verify your consumer
