@@ -102,6 +102,14 @@ original project-adoption work remains open in the
 [integration backlog](integration-enhancement-backlog.md); its broader gates
 are not prerequisites for the in-process library.
 
+The [Linux Cargo CI job](https://github.com/roryscot/patamaps/actions/runs/48420808293)
+passed on checkout `40fe241` after the Serde lockfile update. It ran the
+in-memory graph tests with default and native-only features, registry and
+legacy-pack tests, the graph example, and consumers built from newly packaged
+archives. Those archives came from this later checkout; they are not the exact
+published `0.1.0` archive hashes. The same workflow had a separate cross-stack
+package-evidence limit failure; that does not change the Cargo job result.
+
 ## Parity evidence boundary
 
 The C01–C19 acceptance was recorded at source `956f1a8`; it is not a fresh
