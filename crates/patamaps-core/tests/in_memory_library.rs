@@ -114,3 +114,54 @@ fn relation_lookup_returns_document_order_and_reflects_checked_edits() {
     assert_eq!(ids(&updated), ["urn:example:second-mapping"]);
     assert_eq!(ids(&original).len(), 2);
 }
+
+#[test]
+fn nary_mapping_traverses_all_endpoints_in_both_directions() {
+    use patamaps_core::{
+        Direction,
+        model::{Cardinality, Entity},
+    };
+
+    let (mut document, packs) = example::draft();
+    document
+        .entities
+        .push(Entity::new("urn:example:second-idea", "concept"));
+    document.entities.push(Entity::new(
+        "urn:example:second-implementation",
+        "implementation",
+    ));
+    document.mappings[0]
+        .sources
+        .push("urn:example:second-idea".into());
+    document.mappings[0]
+        .targets
+        .push("urn:example:second-implementation".into());
+    document.mappings[0].cardinality = Cardinality::ManyToMany;
+    let graph = CheckedGraph::check(document, packs).unwrap();
+
+    let ids = |start, direction| {
+        graph
+            .trace(start, direction, 1, &[])
+            .unwrap()
+            .into_iter()
+            .map(|visit| (visit.entity_id, visit.depth))
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    for source in ["urn:example:idea", "urn:example:second-idea"] {
+        let result = ids(source, Direction::Outgoing);
+        assert!(result.contains(&(source.to_owned(), 0)));
+        assert!(result.contains(&("urn:example:implementation".to_owned(), 1)));
+        assert!(result.contains(&("urn:example:second-implementation".to_owned(), 1)));
+        assert_eq!(result.len(), 3);
+    }
+    for target in [
+        "urn:example:implementation",
+        "urn:example:second-implementation",
+    ] {
+        let result = ids(target, Direction::Incoming);
+        assert!(result.contains(&(target.to_owned(), 0)));
+        assert!(result.contains(&("urn:example:idea".to_owned(), 1)));
+        assert!(result.contains(&("urn:example:second-idea".to_owned(), 1)));
+        assert_eq!(result.len(), 3);
+    }
+}
