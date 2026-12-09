@@ -25,7 +25,7 @@
     "Cargo warned that serde 1.0.229, serde_core 1.0.229 and serde_derive 1.0.229 in the workspace lockfile were yanked.",
     "rust-objcopy could not load libLLVM for debug stripping; consumer completed successfully."
   ],
-  "limitations": "Publish used --no-verify; earlier source and extracted-package consumers passed. Registry consumer was not a cold build and did not exercise default features.",
+  "limitations": "Publish used --no-verify; earlier source and extracted-package consumers passed. Registry consumers reused existing caches and target artifacts; no cold build is established.",
   "failures": "Initial contracts guard lacked Docker socket; initial core guard volume query timed out. Both failed before upload; subsequent guarded attempts published successfully.",
   "registryConsumerReservation": "700492d8-5be9-44c5-8793-0766972f6720",
   "registryConsumerSerdeResolution": {
@@ -33,5 +33,18 @@
     "serde_core": "1.0.230",
     "serde_derive": "1.0.230",
     "evidence": "Fresh registry consumer Cargo.lock; yanked 1.0.229 warnings concerned the publishing workspace lockfile."
+  },
+  "defaultFeatureRegistryConsumer": {
+    "status": "passed",
+    "commands": [
+      "cargo generate-lockfile",
+      "cargo run --locked --jobs 2"
+    ],
+    "source": "Both 0.1.0 crates resolved from crates.io with checksums matching the native-only consumer.",
+    "result": "Graph example created, checked, queried and edited a graph.",
+    "reservationId": "346c5058-df64-420a-95cb-0207c8d3c067",
+    "reservationReleased": true,
+    "warning": "rust-objcopy could not load libLLVM for debug stripping; the program ran successfully.",
+    "limits": "Reused existing Cargo and target caches; legacy-specific API behavior was not exercised by this example."
   }
 }
