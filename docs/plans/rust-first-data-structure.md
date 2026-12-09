@@ -51,14 +51,16 @@ relation definitions or explicit provenance are required.
    where evidence and compatibility support it. Verify a fresh consumer using
    the library without installing the CLI or application tooling. Do not claim
    a smaller or faster library until measured.
-4. **Compatibility and integration.** Retain existing contract and kernel
-   tests; verify public/wire compatibility for changed records. Demonstrate an
-   existing Rust application using the library directly, without making
-   Next.js, browser tests, deployment or performance targets a prerequisite.
+4. **Compatibility.** Retain existing contract and kernel tests; verify
+   public/wire compatibility for changed records. Existing-application
+   integration is optional follow-up evidence, not a prerequisite for using the
+   library. Next.js, browser tests, deployment and performance targets remain
+   separate.
 5. **Docs and release.** Make the library-first guide the primary entry point,
    clearly distinguish optional tools, document versioned migration, and
-   publish only after independent package and consumer verification. A release
-   is a separate action; this plan does not assert one occurred.
+   publish only after independent package and consumer verification. Version
+   `0.1.0` was published and verified as recorded below; future releases are
+   separate actions.
 
 ## Execution and reporting
 
