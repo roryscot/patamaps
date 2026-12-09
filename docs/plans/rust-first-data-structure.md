@@ -110,6 +110,12 @@ archives. Those archives came from this later checkout; they are not the exact
 published `0.1.0` archive hashes. The same workflow had a separate cross-stack
 package-evidence limit failure; that does not change the Cargo job result.
 
+The same CI run passed its native Linux acceptance jobs on x86_64 and aarch64
+at `40fe241`. Their checked-in driver runs `cargo test --workspace --locked`,
+including the contracts and core suites, as well as workspace formatting and
+Clippy. This is current-source regression evidence, not a claim that every
+historical C01–C19 acceptance workflow was repeated for the published archive.
+
 ## Parity evidence boundary
 
 The C01–C19 acceptance was recorded at source `956f1a8`; it is not a fresh
