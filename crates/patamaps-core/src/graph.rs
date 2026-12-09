@@ -267,6 +267,10 @@ pub struct CheckedGraph {
 }
 
 impl CheckedGraph {
+    /// Validates a draft graph against its relation packs and builds checked indexes.
+    ///
+    /// Validation errors are returned as [`CheckError`]. Checking does not grant
+    /// policy admission or authority.
     pub fn check(document: GraphDocument, packs: Vec<RelationPack>) -> Result<Self, CheckError> {
         Self::check_internal(document, packs, None)
     }
@@ -911,9 +915,11 @@ impl CheckedGraph {
         Self::check(draft, self.packs.clone())
     }
 
+    /// Returns the checked document as an immutable borrow.
     pub fn document(&self) -> &GraphDocument {
         &self.document
     }
+    /// Returns the relation packs used to check this graph.
     pub fn packs(&self) -> &[RelationPack] {
         &self.packs
     }
@@ -934,12 +940,15 @@ impl CheckedGraph {
     pub fn issues(&self) -> &[Issue] {
         &self.issues
     }
+    /// Looks up an entity by its exact identifier.
     pub fn entity(&self, id: &str) -> Option<&Entity> {
         self.entities.get(id).map(|&i| &self.document.entities[i])
     }
+    /// Looks up a mapping by its exact identifier.
     pub fn mapping(&self, id: &str) -> Option<&Mapping> {
         self.mappings.get(id).map(|&i| &self.document.mappings[i])
     }
+    /// Looks up a relation in the checked packs by its exact identifier.
     pub fn relation(&self, id: &str) -> Option<&Relation> {
         self.relations
             .get(id)
@@ -957,6 +966,9 @@ impl CheckedGraph {
             .map(|&i| &self.document.mappings[i])
     }
 
+    /// Returns incident mappings in document order, each mapping at most once.
+    ///
+    /// An unknown identifier returns an empty iterator.
     pub fn incident(&self, id: &str) -> impl Iterator<Item = &Mapping> {
         self.incident
             .get(id)
@@ -1022,6 +1034,11 @@ impl CheckedGraph {
         }
     }
 
+    /// Traverses reachable entities breadth-first in the selected direction.
+    ///
+    /// A known start is included at depth zero; an unknown start returns an
+    /// empty vector. An empty relation filter permits all relations. Depths
+    /// above 64 return an error. Each returned entity is visited at most once.
     pub fn trace(
         &self,
         start: &str,
