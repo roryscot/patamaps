@@ -54,6 +54,10 @@ contracts tests from those archives. This checks package contents; it does not
 verify a registry release. The initial Norway test of the packaged candidate
 was refused by the storage guard; later checkout tests passed on Norway.
 
+API reference for the released crates is available on docs.rs:
+[`patamaps-core`](https://docs.rs/patamaps-core/0.1.0/patamaps_core/)
+and [`patamaps-contracts`](https://docs.rs/patamaps-contracts/0.1.0/patamaps_contracts/).
+
 ## Run the checkout examples
 
 From this checkout, run the example and its focused tests:
