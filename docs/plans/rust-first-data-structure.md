@@ -102,6 +102,16 @@ original project-adoption work remains open in the
 [integration backlog](integration-enhancement-backlog.md); its broader gates
 are not prerequisites for the in-process library.
 
+## Parity evidence boundary
+
+The C01–C19 acceptance was recorded at source `956f1a8`; it is not a fresh
+full parity run for the published `0.1.0` source. A source comparison against
+`303c9f53d3565984a5dd0da5ccfd931febc2f448` found changes in 14 files under
+the core and contracts `src` trees, including graph validation, registry,
+legacy pack and projection code. This comparison establishes changed scope, not
+a defect or a parity result. The focused release and consumer checks above are
+separate, narrower evidence.
+
 ## Historical checkpoints
 
 The tracker carries a separate unfinished integration objective. The user's
