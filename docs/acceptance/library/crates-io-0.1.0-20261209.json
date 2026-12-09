@@ -71,5 +71,11 @@
     "reservationReleased": true,
     "warning": "rust-objcopy could not load libLLVM for debug stripping; build and execution passed.",
     "limitations": "Not a fully cold network download, benchmark, or legacy-specific API test; earlier failed attempt preserved."
+  },
+  "nativeOnlyDependencyInspection": {
+    "command": "cargo tree --locked --offline --prefix none",
+    "consumer": "Published 0.1.0 registry crates, default features disabled for both, fresh-target consumer lockfile.",
+    "result": "The resolved tree included serde, serde_json, canonicalization, sha2, thiserror and time. It did not include jsonschema or icu_collator.",
+    "limitations": "One resolved dependency graph; Cargo feature unification from other application dependencies may enable legacy compatibility."
   }
 }
