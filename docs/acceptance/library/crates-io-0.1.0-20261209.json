@@ -1,0 +1,31 @@
+{
+  "status": "published-and-registry-consumer-passed",
+  "date": "2026-12-09",
+  "crates": [
+    {
+      "name": "patamaps-contracts",
+      "version": "0.1.0",
+      "checksum": "42372cba24ad2aa2f4c01a35e8d4cbcb90fc47cb92c44f3332665dcd7ab723ce"
+    },
+    {
+      "name": "patamaps-core",
+      "version": "0.1.0",
+      "checksum": "6185e505b54f0db8f2eaad9f650d0f711973a7094eea543aa0abdf5d78a36d10"
+    }
+  ],
+  "commands": [
+    "cargo publish --locked --no-verify -p patamaps-contracts",
+    "cargo publish --locked --no-verify -p patamaps-core",
+    "cargo generate-lockfile",
+    "cargo run --locked --jobs 2"
+  ],
+  "consumer": "Fresh manifest with both exact registry dependencies, default features disabled; example created, validated, queried and edited a graph.",
+  "environment": "Norway x86_64, Rust 1.99; existing Cargo and target caches reused.",
+  "warnings": [
+    "Cargo warned that serde 1.0.229, serde_core 1.0.229 and serde_derive 1.0.229 in the workspace lockfile were yanked.",
+    "rust-objcopy could not load libLLVM for debug stripping; consumer completed successfully."
+  ],
+  "limitations": "Publish used --no-verify; earlier source and extracted-package consumers passed. Registry consumer was not a cold build and did not exercise default features.",
+  "failures": "Initial contracts guard lacked Docker socket; initial core guard volume query timed out. Both failed before upload; subsequent guarded attempts published successfully.",
+  "registryConsumerReservation": "700492d8-5be9-44c5-8793-0766972f6720"
+}

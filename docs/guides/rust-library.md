@@ -8,13 +8,11 @@ passed on Norway; earlier interrupted runs remain recorded in the
 
 ## Add the library to a project
 
-The current `0.1.0` core and contracts crates are not published. To use the
-verified native-only API without a local Patamaps checkout, pin the tested Git
-revision in your project's `Cargo.toml`:
+Add the released native-only library to your project's `Cargo.toml`:
 
 ```toml
 [dependencies]
-patamaps-core = { git = "https://github.com/roryscot/patamaps.git", rev = "303c9f53d3565984a5dd0da5ccfd931febc2f448", default-features = false }
+patamaps-core = { version = "0.1.0", default-features = false }
 ```
 
 Use Rust 1.99 or newer and commit your application's `Cargo.lock` to retain the
@@ -47,8 +45,8 @@ checks the graph, queries it, and makes a checked edit. Copy and adapt those
 records to your project's explicit domain; draft records become a
 `CheckedGraph` only after validation succeeds. No service or CLI is required.
 
-Do not replace these dependencies with a registry version expecting the current
-API until an appropriate version is published.
+The [registry consumer check](../acceptance/library/crates-io-0.1.0-20261209.json)
+resolved both released crates and ran the example on Norway.
 Linux CI at source `5612baf` built fresh archives of both crates and ran default
 and native-only consumers against the extracted packages, with the extracted
 contracts crate supplied through a Cargo patch. It also ran focused core and

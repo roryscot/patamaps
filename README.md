@@ -7,18 +7,16 @@ Historically, Patamaps was developed as a Rust-native correspondence compiler bu
 ## Start with the Rust library
 
 Patamaps can represent and check entities and their explicitly declared
-correspondences in memory. Add the tested source revision to a Rust 1.99 or
-newer application's `Cargo.toml`:
+correspondences in memory. Add the released library to a Rust 1.99 or newer application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-patamaps-core = { git = "https://github.com/roryscot/patamaps.git", rev = "303c9f53d3565984a5dd0da5ccfd931febc2f448", default-features = false }
+patamaps-core = { version = "0.1.0", default-features = false }
 ```
 
 The [Rust library guide](docs/guides/rust-library.md) explains how to create,
 check, query, and edit a graph and links to a complete executable example.
-The current `0.1.0` crates are not published; this pinned Git dependency is a
-source snapshot, not a released stability guarantee. Cargo needs network access
+Both library crates are published at version `0.1.0`. Cargo needs network access
 for an initial fetch, but graph operations do not require a CLI or service.
 
 ## Optional compiler and historical capability record

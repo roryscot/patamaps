@@ -94,8 +94,8 @@ The [library guide](../guides/rust-library.md) and
 limits. The earlier local `0.1.0` archives predate the registry fix. New
 [local archives](../acceptance/library/local-crate-archives-20261128.json)
 include the fix and passed native-only and default consumer checks on Norway;
-they have not been installed from a public registry. No `0.1.0` core or
-contracts release has been published. Publication is a separate action. The
+they were later published as `0.1.0`. A [registry consumer](../acceptance/library/crates-io-0.1.0-20261209.json)
+resolved both crates and ran on Norway. The
 original project-adoption goal remains open in the
 [integration backlog](integration-enhancement-backlog.md); its broader gates
 are not prerequisites for the in-process library.

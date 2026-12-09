@@ -3,7 +3,7 @@
 This guide covers `patamaps-core` and `patamaps-contracts`, not the optional
 CLI, generated bindings, or an automatic migration of persisted data. The
 published `0.1.0-alpha.1` core/contracts and the current `0.1.0` Git snapshot
-are different versions. The snapshot is not a crates.io release. Pinning a Git
+are different versions. Version `0.1.0` is now available on crates.io. Pinning a Git
 revision provides reproducible source selection, not a stability guarantee.
 
 ## Choose a dependency source
