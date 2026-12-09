@@ -77,5 +77,14 @@
     "consumer": "Published 0.1.0 registry crates, default features disabled for both, fresh-target consumer lockfile.",
     "result": "The resolved tree included serde, serde_json, canonicalization, sha2, thiserror and time. It did not include jsonschema or icu_collator.",
     "limitations": "One resolved dependency graph; Cargo feature unification from other application dependencies may enable legacy compatibility."
+  },
+  "networkAndWriteDeniedRuntime": {
+    "status": "passed",
+    "host": "Norway macOS x86_64",
+    "consumer": "Existing fresh-target native-only registry consumer built against both published 0.1.0 crates.",
+    "command": "sandbox-exec -p (version 1)(allow default)(deny network*)(deny file-write*) <consumer executable>",
+    "exitCode": 0,
+    "output": "independent Rust consumer checked and edited its graph",
+    "limits": "This checks the example at runtime with network and filesystem writes denied; it does not deny filesystem reads or establish behavior for every API."
   }
 }
