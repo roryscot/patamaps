@@ -85,6 +85,7 @@
     "command": "sandbox-exec -p (version 1)(allow default)(deny network*)(deny file-write*) <consumer executable>",
     "exitCode": 0,
     "output": "independent Rust consumer checked and edited its graph",
-    "limits": "This checks the example at runtime with network and filesystem writes denied; it does not deny filesystem reads or establish behavior for every API."
+    "limits": "This checks the example at runtime with network and filesystem writes denied; it does not deny filesystem reads or establish behavior for every API.",
+    "denialControls": "The same sandbox profile denied an exclusive temporary-file creation and a loopback TCP connection, both with errno 1 (EPERM)."
   }
 }
