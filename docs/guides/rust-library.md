@@ -58,6 +58,12 @@ API reference for the released crates is available on docs.rs:
 [`patamaps-core`](https://docs.rs/patamaps-core/0.1.0/patamaps_core/)
 and [`patamaps-contracts`](https://docs.rs/patamaps-contracts/0.1.0/patamaps_contracts/).
 
+The published `0.1.0` archives contain legacy-only test targets that are not
+feature-gated. Running the archive's entire test suite directly with
+`--no-default-features --tests` can fail to compile those targets. Normal Cargo
+dependency builds do not run dependency tests, and the native-only registry
+consumer passed. The repository checkout gates those tests for a future release.
+
 ## Run the checkout examples
 
 From this checkout, run the example and its focused tests:
