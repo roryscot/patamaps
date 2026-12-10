@@ -88,6 +88,7 @@ jobs:
           python3 -B scripts/core_package_assets.py
           cargo +1.99.0 test --locked -p patamaps-core --test in_memory_library
           cargo +1.99.0 test --locked -p patamaps-core --no-default-features --test in_memory_library
+          cargo +1.99.0 test --locked -p patamaps-contracts --no-default-features --tests
           cargo +1.99.0 test --locked -p patamaps-core --test registry --test legacy_pack
           cargo +1.99.0 run --locked -p patamaps-core --example in_memory_graph
           CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" cargo +1.99.0 run --locked --manifest-path examples/rust-library-consumer/Cargo.toml

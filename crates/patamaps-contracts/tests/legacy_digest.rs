@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_contracts::{COMPATIBILITY_JSON_LIMITS, ContractError, LegacyPackJson, byte_digest};
 use serde_json::Value;
 
