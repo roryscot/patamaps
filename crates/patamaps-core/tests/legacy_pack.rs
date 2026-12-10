@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_contracts::{RelationPack, byte_digest, canonical_digest, parse};
 use patamaps_core::{
     CheckedGraph, ParsedLegacyRelationPack, RelationRegistry, import_legacy_relation_pack,

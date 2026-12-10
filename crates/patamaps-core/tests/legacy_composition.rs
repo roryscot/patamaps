@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_core::{LegacyCompositionRequest, compose_legacy_documents};
 use serde_json::{Value, json};
 

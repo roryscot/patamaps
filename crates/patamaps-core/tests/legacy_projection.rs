@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use icu_collator::Collator;
 use patamaps_contracts::{COMPATIBILITY_JSON_LIMITS, LegacyReadOnlyJson as Data, byte_digest};
 use patamaps_core::{LegacyWorkspaceRequest, legacy_viability_request};
