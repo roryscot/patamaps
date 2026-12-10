@@ -116,6 +116,13 @@ including the contracts and core suites, as well as workspace formatting and
 Clippy. This is current-source regression evidence, not a claim that every
 historical C01–C19 acceptance workflow was repeated for the published archive.
 
+The native-only API documentation built on Norway after the graph method
+comments were added (`cargo doc --locked --offline --no-deps -p
+patamaps-core --no-default-features --jobs 2`). The generated `CheckedGraph`
+page contained the new check, incident and trace descriptions. Rustdoc emitted
+the existing debug-strip and unused legacy helper warnings; the build passed.
+The published `0.1.0` documentation is unchanged until a future release.
+
 ## Parity evidence boundary
 
 The C01–C19 acceptance was recorded at source `956f1a8`; it is not a fresh
