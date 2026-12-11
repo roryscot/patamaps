@@ -18,6 +18,8 @@ The [Rust library guide](docs/guides/rust-library.md) explains how to create,
 check, query, and edit a graph and links to a complete executable example.
 Both library crates are published at version `0.1.1`. Cargo needs network access
 for an initial fetch, but graph operations do not require a CLI or service.
+The [CI and cost guide](docs/guides/ci-and-cost.md) describes focused library
+checks, optional integration qualification, and the approval boundary for charges.
 
 ## Optional compiler and historical capability record
 
@@ -32,13 +34,12 @@ For the existing compiler workflow, start with the [real Rust project guide](doc
 declare one correspondence, validate it, generate static Rust and connect that
 artifact to your own handler. The application need not run the compiler.
 
-The broader Intel project-adoption goal continues as a separate program tracked in
-the [integration backlog](docs/plans/integration-enhancement-backlog.md): real
-Next.js/Rust onboarding, retained application builds, deployment, browser and
-installed-workflow qualification, and performance work. These are not prerequisites
-for the completed capability milestone. Existing implementations,
-historical receipts and unfinished work remain intact. No open enhancement
-becomes a pass through this scope change.
+Real-project onboarding, application builds, deployment, browser checks,
+installed-workflow qualification, and performance improvements remain optional
+work in the [integration backlog](docs/plans/integration-enhancement-backlog.md).
+They are not prerequisites for using or validating the Rust library. Existing
+implementations and historical receipts remain available; open enhancements are
+not implied to have passed.
 
 The [cross-stack fixture](examples/cross-stack/README.md) passes its [declared first-release profile](docs/acceptance/cross-stack/release-profile-1/receipt.json), covering M0–M7 and X01–X20. Its real Next.js page, generated HTTP client, Rust handler, Cargo target and Linux image are checked through actual compilation, HTTP and Chromium interaction. Intel/Linux preview controls preserve complete selected generations; paired MetaMap decisions and exact installed consumers also pass. This accepts the [pinned support profile](examples/cross-stack/support.json); arbitrary frameworks, macros, shell effects and production deployment require separate work.
 

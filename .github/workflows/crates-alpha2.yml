@@ -1,16 +1,22 @@
 name: Alpha 2 crate release checks
 on:
   workflow_dispatch:
-  push:
-    branches: [feat/retained-owner-preparation]
-    paths:
-      - .github/workflows/crates-alpha2.yml
-      - scripts/prepare_alpha2.py
-      - scripts/check_alpha2_install.py
+    inputs:
+      cost_reviewed:
+        description: Confirm owner approval for any expected charges before running
+        type: boolean
+        required: true
+        default: false
+      retain_diagnostics:
+        description: Retain compact diagnostic artifacts after cost review
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 jobs:
   package-install:
+    if: ${{ inputs.cost_reviewed }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -38,13 +44,12 @@ jobs:
       - name: Clean Cargo home installation and Rust consumer
         run: python3 scripts/check_alpha2_install.py --stage "$RUNNER_TEMP/alpha2"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && inputs.retain_diagnostics }}
         with:
           name: alpha2-package-evidence
           retention-days: 7
           path: |
             ${{ runner.temp }}/alpha2/staging-receipt.json
             ${{ runner.temp }}/alpha2/Cargo.lock
-            ${{ runner.temp }}/alpha2/target/package/*.crate
             ${{ runner.temp }}/alpha2/clean-install/receipt.json
             ${{ runner.temp }}/alpha2/clean-install/install.log

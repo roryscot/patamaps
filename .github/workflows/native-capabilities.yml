@@ -1,17 +1,30 @@
 name: Native capability acceptance
 
 on:
-  push:
-    branches: ['**']
-  pull_request:
   workflow_dispatch:
     inputs:
+      cost_reviewed:
+        description: Confirm owner approval for any expected charges before running
+        type: boolean
+        required: true
+        default: false
+      retain_diagnostics:
+        description: Retain diagnostic artifacts after cost review (job logs follow GitHub retention)
+        type: boolean
+        required: false
+        default: false
+      retain_full_debug:
+        description: Retain large failure snapshots for a specific debug need after cost review
+        type: boolean
+        required: false
+        default: false
       qualification:
         description: Select full capability acceptance or real Next preparation
         required: true
         type: choice
-        default: all
+        default: watch-policy-controls
         options:
+          - watch-policy-controls
           - all
           - next-preparation
           - external-rust
@@ -32,7 +45,6 @@ on:
           - cargo-registry-container-preflight
           - cargo-registry-context
           - cargo-registry-installed-build
-          - watch-policy-controls
 
 permissions:
   contents: read
@@ -40,7 +52,7 @@ permissions:
 jobs:
 
   watch-policy-verification:
-    if: github.event_name != 'workflow_dispatch' || inputs.qualification == 'all' || inputs.qualification == 'watch-policy-controls'
+    if: ${{ inputs.cost_reviewed && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all' || inputs.qualification == 'watch-policy-controls') }}
     name: Watch policy verification controls
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -71,7 +83,7 @@ jobs:
           PY
 
   cargo-metadata-contract:
-    if: github.event_name != 'workflow_dispatch' || inputs.qualification == 'all'
+    if: ${{ inputs.cost_reviewed && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all') }}
     name: Rust Cargo metadata contract
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -108,7 +120,7 @@ jobs:
           --work-root "$RUNNER_TEMP/patamaps-selected-exec-${{ github.run_id }}-${{ github.run_attempt }}"
 
   retention-admission:
-    if: (github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')
+    if: ${{ inputs.cost_reviewed && ((github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')) }}
     name: Retention admission boundaries
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -125,7 +137,7 @@ jobs:
           PATAMAPS_TEST_RETAIN_ROOT="$RUNNER_TEMP/patamaps-package-scope-tests" python3 -B -m unittest discover -s scripts -p test_package_source.py
 
   linux:
-    if: (github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')
+    if: ${{ inputs.cost_reviewed && ((github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')) }}
     name: Linux ${{ matrix.architecture }}
     strategy:
       fail-fast: false
@@ -167,14 +179,14 @@ jobs:
           --work-root "$RUNNER_TEMP"
           --output "$RUNNER_TEMP/patamaps-published-cli-install-evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && matrix.architecture == 'x86_64' && steps.published_cli_install.outcome != 'skipped'
+        if: ${{ inputs.retain_diagnostics && (always() && matrix.architecture == 'x86_64' && steps.published_cli_install.outcome != 'skipped') }}
         with:
           name: published-cli-install-${{ github.sha }}
           path: ${{ runner.temp }}/patamaps-published-cli-install-evidence/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
       - name: Retain Linux fixture material
-        if: always()
+        if: ${{ always() && inputs.retain_full_debug }}
         shell: bash
         run: |
           mkdir -p ci-evidence
@@ -184,15 +196,24 @@ jobs:
             sudo chmod 0644 "$GITHUB_WORKSPACE/ci-evidence/fixtures.tar.gz"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ inputs.retain_diagnostics && (always()) }}
         with:
           name: native-linux-${{ matrix.architecture }}-${{ github.sha }}
-          path: ci-evidence/
+          path: |
+            ci-evidence/*.json
+            ci-evidence/*.log
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() && inputs.retain_full_debug }}
+        with:
+          name: native-linux-fixtures-${{ matrix.architecture }}-${{ github.sha }}
+          path: ci-evidence/fixtures.tar.gz
+          if-no-files-found: warn
+          retention-days: 7
 
   cross-stack-source:
-    if: (github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')
+    if: ${{ inputs.cost_reviewed && ((github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')) }}
     name: Cross-stack source bindings (Linux x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -234,7 +255,7 @@ jobs:
           --work "${RUNNER_TEMP}/patamaps-actual-axum-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           --evidence ci-evidence/existing-axum-linux
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ inputs.retain_diagnostics && (always()) }}
         with:
           name: cross-stack-diagnostics-source-${{ github.sha }}
           path: |
@@ -243,7 +264,6 @@ jobs:
             ci-evidence/existing-axum-linux/request.json
             ci-evidence/existing-axum-linux/retained-workflow.json
             ci-evidence/existing-axum-linux/engine.json
-            ci-evidence/existing-axum-linux/*.tar.gz
             ci-evidence/cross-stack-*/receipt.json
             ci-evidence/transport-lock/Cargo.lock
             ci-evidence/cross-stack-discovery/m1-unit-and-process-tests.*.log
@@ -271,7 +291,8 @@ jobs:
             ci-evidence/cross-stack-source/build-*.log
             ci-evidence/cross-stack-source/command-*.log
             ci-evidence/cross-stack-image/image-controls.json
-            ci-evidence/cross-stack-image/browser/
+            ci-evidence/cross-stack-image/browser/*.json
+            ci-evidence/cross-stack-image/browser/*.log
             ci-evidence/cross-stack-compatibility/metamap-comparison/receipt.json
             ci-evidence/cross-stack-installed/installed-workflow/receipt.json
             ci-evidence/cross-stack-image/m6-runtime-*.log
@@ -279,9 +300,9 @@ jobs:
             ci-evidence/cross-stack-installed/installed-workflow/*.stderr.log
             ci-evidence/cross-stack-installed/installed-workflow/m6-runtime-*.log
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
       - name: Retain source fixtures and tool symlink metadata
-        if: failure() || cancelled()
+        if: ${{ inputs.retain_full_debug && (failure() || cancelled()) }}
         shell: bash
         run: |
           python3 -B - <<'PY'
@@ -305,14 +326,14 @@ jobs:
                           archive.add(child, arcname=workspace.name + "/" + child.name)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: failure() || cancelled()
+        if: ${{ inputs.retain_full_debug && (failure() || cancelled()) }}
         with:
           name: cross-stack-source-linux-x86_64-${{ github.sha }}
           path: ci-evidence/cross-stack-source.tar.gz
           if-no-files-found: error
           retention-days: 7
   cross-stack-image:
-    if: (github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')
+    if: ${{ inputs.cost_reviewed && ((github.event_name != 'push' || github.ref == 'refs/heads/main') && (github.event_name != 'workflow_dispatch' || inputs.qualification == 'all')) }}
     name: Cross-stack Linux image and browser (amd64)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -350,13 +371,14 @@ jobs:
       - name: Install an exact package and rerun the mixed workflow
         run: python3 -B scripts/ci_cross_stack.py --phase installed
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ inputs.retain_diagnostics && (always()) }}
         with:
           name: cross-stack-diagnostics-image-${{ github.sha }}
           path: |
             ci-evidence/cross-stack-*/receipt.json
             ci-evidence/cross-stack-image/image-controls.json
-            ci-evidence/cross-stack-image/browser/
+            ci-evidence/cross-stack-image/browser/*.json
+            ci-evidence/cross-stack-image/browser/*.log
             ci-evidence/cross-stack-compatibility/metamap-comparison/receipt.json
             ci-evidence/cross-stack-installed/installed-workflow/receipt.json
             ci-evidence/cross-stack-image/m6-runtime-*.log
@@ -364,12 +386,12 @@ jobs:
             ci-evidence/cross-stack-installed/installed-workflow/*.stderr.log
             ci-evidence/cross-stack-installed/installed-workflow/m6-runtime-*.log
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
       - name: Retain owned images, candidates, traces and logs
-        if: failure() || cancelled()
+        if: ${{ inputs.retain_full_debug && (failure() || cancelled()) }}
         run: python3 -B scripts/archive_cross_stack_ci.py --phase image
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: failure() || cancelled()
+        if: ${{ inputs.retain_full_debug && (failure() || cancelled()) }}
         with:
           name: cross-stack-linux-image-browser-${{ github.sha }}
           path: |
@@ -380,7 +402,7 @@ jobs:
           retention-days: 7
 
   fumadocs-next-build:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-preparation'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-preparation') }}
     name: Pinned Fumadocs source and Next production build
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -407,130 +429,146 @@ jobs:
           --evidence ci-evidence/fumadocs-preparation
           --next-build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: ${{ inputs.retain_diagnostics && (always()) }}
         with:
           name: fumadocs-next-build-${{ github.sha }}
           path: |
             ci-evidence/fumadocs-preparation/*.json
             ci-evidence/fumadocs-preparation/*.log
-            ci-evidence/fumadocs-preparation/turbo-docs/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
   external-rust-deployment:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'external-rust'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'external-rust') }}
     name: External Rust deployment
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/external-rust-deployment.yml
+    with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
 
   external-rust-installed:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'external-rust-installed'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'external-rust-installed') }}
     name: Installed external Rust
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/external-rust-installed.yml
+    with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
 
   external-rust-image:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'external-rust-image'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'external-rust-image') }}
     name: External Rust application image and browser
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/external-rust-installed.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       application-image: true
 
   binary-docker-context:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'binary-docker-context'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'binary-docker-context') }}
     name: Binary-bearing Docker contexts
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/binary-docker-context.yml
+    with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
 
   next-server-actions:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-server-actions'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-server-actions') }}
     name: Real Next Server Action candidate
     uses: ./.github/workflows/next-server-actions.yml
+    with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
 
   cargo-registry-preflight:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-preflight'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-preflight') }}
     name: Cargo registry isolation prerequisite
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/external-rust-deployment.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       registry-preflight-only: true
 
   cargo-registry-container-preflight:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-container-preflight'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-container-preflight') }}
     name: Managed Cargo registry isolation prerequisite
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/external-rust-deployment.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       registry-container-preflight-only: true
 
   cargo-registry-context:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-context'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-context') }}
     name: Real Cargo retained registry context
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/external-rust-deployment.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       registry-context: true
       registry-reuse-compiler: true
 
   next-rewrites:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-rewrites'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-rewrites') }}
     name: Real Next internal rewrite qualification
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       rewrite-controls: true
 
   next-installed:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed') }}
     name: Fresh installed Next native commands
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       rewrite-controls: true
       installed-controls: true
 
   next-standalone-probe:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-standalone-probe'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-standalone-probe') }}
     name: Real Next standalone runtime and output boundary
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       rewrite-controls: true
       standalone-controls: true
 
   next-retained-runtime:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-retained-runtime'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-retained-runtime') }}
     name: Retained Next immutable generation and private cache
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       rewrite-controls: true
       standalone-controls: true
       retained-runtime-controls: true
 
   next-installed-retained:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed-retained'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed-retained') }}
     name: Fresh installed Next retained runtime replay
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       rewrite-controls: true
       installed-controls: true
       standalone-controls: true
       retained-runtime-controls: true
 
   project-measurement-controls:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'project-measurement-controls'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'project-measurement-controls') }}
     name: Retained measurement ownership privacy and RSS units
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -544,36 +582,40 @@ jobs:
           PATAMAPS_TEST_RETAIN_ROOT="$RUNNER_TEMP/patamaps-measurement-controls" python3 -B -m unittest discover -s scripts -p 'test_bench_*.py'
 
   cargo-registry-installed-build:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-installed-build'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'cargo-registry-installed-build') }}
     name: Fresh installed Rust owner builds
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/external-rust-deployment.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       installed-owner-build: true
 
   next-dynamic-routes:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-dynamic-routes'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-dynamic-routes') }}
     name: Real Next dynamic page and data boundaries
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       dynamic-route-controls: true
 
   next-installed-dynamic:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed-dynamic'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed-dynamic') }}
     name: Fresh installed Next dynamic page and data boundaries
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       dynamic-route-controls: true
       installed-controls: true
 
 
   next-installed-retained-dynamic:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed-retained-dynamic'
+    if: ${{ inputs.cost_reviewed && (github.event_name == 'workflow_dispatch' && inputs.qualification == 'next-installed-retained-dynamic') }}
     name: Fresh installed retained Next dynamic page and data replay
     uses: ./.github/workflows/next-server-actions.yml
     with:
+      retain_diagnostics: ${{ inputs.retain_diagnostics }}
       retained-dynamic-route-controls: true
       rewrite-controls: true
       installed-controls: true

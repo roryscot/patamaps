@@ -62,6 +62,15 @@ relation definitions or explicit provenance are required.
    `0.1.0` and the `0.1.1` test-target fix were published and verified;
    future releases are separate actions.
 
+## CI and cost boundary
+
+Routine automated checks cover the Rust library, its Cargo consumer, and the
+optional Node addon. Integration and deployment qualification are manual and
+are not library completion gates. Job logs are retained by GitHub; artifact
+uploads and large debugging snapshots require separate explicit opt-in. Review
+expected charges and obtain the owner's approval before incurring any. See the
+[CI and cost guide](../guides/ci-and-cost.md) for exact controls and limits.
+
 ## Execution and reporting
 
 Work on Norway using the existing storage and exclusive scheduling limits.

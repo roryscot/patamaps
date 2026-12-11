@@ -1,6 +1,10 @@
 name: Native binary Docker context qualification
 on:
   workflow_call:
+    inputs:
+      retain_diagnostics:
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -27,9 +31,11 @@ jobs:
         if: always()
         run: python3 -B scripts/deployment_miniserve_image.py --stop-owned ci-evidence/binary-docker-context/owned.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ inputs.retain_diagnostics && (always()) }}
         with:
           name: binary-docker-context-${{ github.sha }}
-          path: ci-evidence/binary-docker-context/
+          path: |
+            ci-evidence/binary-docker-context/**/*.json
+            ci-evidence/binary-docker-context/**/*.log
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7

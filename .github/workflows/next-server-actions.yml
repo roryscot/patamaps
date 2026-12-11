@@ -2,6 +2,9 @@ name: Existing Next Server Action candidate
 on:
   workflow_call:
     inputs:
+      retain_diagnostics:
+        type: boolean
+        default: false
       dynamic-route-controls:
         type: boolean
         default: false
@@ -150,9 +153,13 @@ jobs:
           print("Owned retained runtime containers checked")
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ inputs.retain_diagnostics && (always()) }}
         with:
           name: ${{ inputs.retained-dynamic-route-controls && 'installed-retained-dynamic-next' || inputs.installed-controls && inputs.dynamic-route-controls && 'installed-dynamic-next' || inputs.dynamic-route-controls && 'chatbot-dynamic' || inputs.installed-controls && inputs.retained-runtime-controls && 'installed-retained-next' || inputs.retained-runtime-controls && 'retained-next-runtime' || inputs.standalone-controls && 'standalone-next-probe' || inputs.installed-controls && 'installed-next' || 'chatbot-source' }}-${{ github.sha }}
-          path: ${{ inputs.installed-controls && 'ci-evidence/installed-next/' || 'ci-evidence/chatbot-source/' }}
+          path: |
+            ci-evidence/installed-next/**/*.json
+            ci-evidence/installed-next/**/*.log
+            ci-evidence/chatbot-source/**/*.json
+            ci-evidence/chatbot-source/**/*.log
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7

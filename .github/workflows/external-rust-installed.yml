@@ -2,6 +2,9 @@ name: Installed external Rust qualification
 on:
   workflow_call:
     inputs:
+      retain_diagnostics:
+        type: boolean
+        default: false
       application-image:
         type: boolean
         default: false
@@ -42,9 +45,11 @@ jobs:
         if: always() && inputs.application-image
         run: python3 -B scripts/deployment_miniserve_image.py --stop-owned ci-evidence/installed-miniserve/image-owned.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ inputs.retain_diagnostics && (always()) }}
         with:
           name: installed-miniserve-${{ github.sha }}
-          path: ci-evidence/installed-miniserve/
+          path: |
+            ci-evidence/installed-miniserve/**/*.json
+            ci-evidence/installed-miniserve/**/*.log
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
