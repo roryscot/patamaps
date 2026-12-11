@@ -1,0 +1,40 @@
+name: Rust library checks
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-library:
+    # Branch pushes cover same-repository PRs; forks receive a PR run.
+    # Avoid automatically starting billable private-repository runners.
+    if: ${{ !github.event.repository.private && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
+    name: Rust core and contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_JOBS: '2'
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify CI cost and scope policy
+        run: ruby scripts/verify_library_ci_policy.rb
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.99.0 --profile minimal
+      - name: Test the current Rust core and contracts
+        run: |
+          cargo +1.99.0 test --locked -p patamaps-core --test kernel
+          cargo +1.99.0 test --locked -p patamaps-contracts --test canonical

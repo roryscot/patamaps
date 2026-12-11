@@ -1,16 +1,30 @@
 name: Native capability acceptance
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      cost_reviewed:
+        description: Confirm owner approval for any expected charges before running
+        type: boolean
+        required: true
+        default: false
+      retain_diagnostics:
+        description: Retain compact diagnostic artifacts after cost review
+        type: boolean
+        required: false
+        default: false
+      retain_full_debug:
+        description: Retain large snapshots for a specific debug need after cost review
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   linux:
+    if: ${{ inputs.cost_reviewed }}
     name: Linux ${{ matrix.architecture }}
     strategy:
       fail-fast: false
@@ -41,7 +55,7 @@ jobs:
               --architecture "${{ matrix.architecture }}" \
               --fixtures "/tmp/patamaps-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Retain Linux fixture material
-        if: always()
+        if: ${{ always() && inputs.retain_full_debug }}
         shell: bash
         run: |
           mkdir -p ci-evidence
@@ -51,13 +65,24 @@ jobs:
             sudo chmod 0644 "$GITHUB_WORKSPACE/ci-evidence/fixtures.tar.gz"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ always() && inputs.retain_diagnostics }}
         with:
           name: native-linux-${{ matrix.architecture }}-${{ github.sha }}
-          path: ci-evidence/
-          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ci-evidence/*.json
+            ci-evidence/*.log
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() && inputs.retain_full_debug }}
+        with:
+          name: native-linux-fixtures-${{ matrix.architecture }}-${{ github.sha }}
+          path: ci-evidence/fixtures.tar.gz
+          if-no-files-found: warn
+          retention-days: 7
 
   cross-stack-source:
+    if: ${{ inputs.cost_reviewed }}
     name: Cross-stack source bindings (Linux x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -93,9 +118,10 @@ jobs:
       - name: Verify explicit MetaMap conversion and paired source decisions
         run: python3 -B scripts/ci_cross_stack.py --phase compatibility
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ always() && inputs.retain_diagnostics }}
         with:
           name: cross-stack-diagnostics-source-${{ github.sha }}
+          retention-days: 7
           path: |
             ci-evidence/cross-stack-*/receipt.json
             ci-evidence/transport-lock/Cargo.lock
@@ -119,7 +145,8 @@ jobs:
             ci-evidence/cross-stack-source/build-*.log
             ci-evidence/cross-stack-source/command-*.log
             ci-evidence/cross-stack-image/image-controls.json
-            ci-evidence/cross-stack-image/browser/
+            ci-evidence/cross-stack-image/browser/*.json
+            ci-evidence/cross-stack-image/browser/*.log
             ci-evidence/cross-stack-compatibility/metamap-comparison/receipt.json
             ci-evidence/cross-stack-installed/installed-workflow/receipt.json
             ci-evidence/cross-stack-image/m6-runtime-*.log
@@ -128,7 +155,7 @@ jobs:
             ci-evidence/cross-stack-installed/installed-workflow/m6-runtime-*.log
           if-no-files-found: warn
       - name: Retain source fixtures and tool symlink metadata
-        if: always()
+        if: ${{ always() && inputs.retain_full_debug }}
         shell: bash
         run: |
           python3 -B - <<'PY'
@@ -152,12 +179,14 @@ jobs:
                           archive.add(child, arcname=workspace.name + "/" + child.name)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ always() && inputs.retain_full_debug }}
         with:
           name: cross-stack-source-linux-x86_64-${{ github.sha }}
+          retention-days: 7
           path: ci-evidence/cross-stack-source.tar.gz
           if-no-files-found: error
   cross-stack-image:
+    if: ${{ inputs.cost_reviewed }}
     name: Cross-stack Linux image and browser (amd64)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -195,13 +224,15 @@ jobs:
       - name: Install an exact package and rerun the mixed workflow
         run: python3 -B scripts/ci_cross_stack.py --phase installed
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ always() && inputs.retain_diagnostics }}
         with:
           name: cross-stack-diagnostics-image-${{ github.sha }}
+          retention-days: 7
           path: |
             ci-evidence/cross-stack-*/receipt.json
             ci-evidence/cross-stack-image/image-controls.json
-            ci-evidence/cross-stack-image/browser/
+            ci-evidence/cross-stack-image/browser/*.json
+            ci-evidence/cross-stack-image/browser/*.log
             ci-evidence/cross-stack-compatibility/metamap-comparison/receipt.json
             ci-evidence/cross-stack-installed/installed-workflow/receipt.json
             ci-evidence/cross-stack-image/m6-runtime-*.log
@@ -210,12 +241,13 @@ jobs:
             ci-evidence/cross-stack-installed/installed-workflow/m6-runtime-*.log
           if-no-files-found: warn
       - name: Retain owned images, candidates, traces and logs
-        if: always()
+        if: ${{ always() && inputs.retain_full_debug }}
         run: python3 -B scripts/archive_cross_stack_ci.py --phase image
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: ${{ always() && inputs.retain_full_debug }}
         with:
           name: cross-stack-linux-image-browser-${{ github.sha }}
+          retention-days: 7
           path: |
             ci-evidence/cross-stack-image-evidence.tar.gz
             ci-evidence/cross-stack-owned-images.tar.gz

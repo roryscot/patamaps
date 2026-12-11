@@ -1,5 +1,7 @@
 # Patamaps
 
+Routine CI and spending safeguards are documented in the [CI and cost guide](docs/guides/ci-and-cost.md). Broad integration qualification is optional and manual.
+
 Patamaps is a Rust-native correspondence compiler built against MetaMap’s substantive capabilities and guarantees. Independently owned descriptions of concepts and implementations produce checked static bindings whose semantic identities survive implementation moves. The Rust kernel owns validation, admission, proofs, uncertainty, risk, replay and governance; generated Rust consumers run without MetaMap or the compiler.
 
 The [cross-stack fixture](examples/cross-stack/README.md) passes its [declared first-release profile](docs/acceptance/cross-stack/release-profile-1/receipt.json), covering M0–M7 and X01–X20. Its real Next.js page, generated HTTP client, Rust handler, Cargo target and Linux image are checked through actual compilation, HTTP and Chromium interaction. Intel/Linux preview controls preserve complete selected generations; paired MetaMap decisions and exact installed consumers also pass. This accepts the [pinned support profile](examples/cross-stack/support.json); arbitrary frameworks, macros, shell effects and production deployment require separate work.
