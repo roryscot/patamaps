@@ -1,0 +1,35 @@
+{
+  "name": "patamaps-node-draft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "napi build --platform --output-dir native",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.0.0"
+  },
+  "napi": {
+    "binaryName": "patamaps-node"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "native/index.js",
+    "native/*.node",
+    "native/package.json",
+    "README.md"
+  ]
+}
