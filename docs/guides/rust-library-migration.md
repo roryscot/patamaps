@@ -1,9 +1,9 @@
-# Move a Rust consumer from the published alpha to 0.1.0
+# Move a Rust consumer from the published alpha to 0.1.x
 
 This guide covers `patamaps-core` and `patamaps-contracts`, not the optional
 CLI, generated bindings, or an automatic migration of persisted data. The
 published `0.1.0-alpha.1` and `0.1.0` core/contracts are different versions.
-Version `0.1.0` is available on crates.io.
+Version `0.1.1` is available on crates.io.
 
 ## Choose a dependency source
 
@@ -12,8 +12,8 @@ when moving both crates to the published version:
 
 ```toml
 [dependencies]
-patamaps-core = "0.1.0"
-patamaps-contracts = "0.1.0"
+patamaps-core = "0.1.1"
+patamaps-contracts = "0.1.1"
 ```
 
 If the consumer only uses the native in-memory graph, it can use just

@@ -12,7 +12,7 @@ Add the released native-only library to your project's `Cargo.toml`:
 
 ```toml
 [dependencies]
-patamaps-core = { version = "0.1.0", default-features = false }
+patamaps-core = { version = "0.1.1", default-features = false }
 ```
 
 Use Rust 1.99 or newer and commit your application's `Cargo.lock` to retain the
@@ -55,14 +55,15 @@ verify a registry release. The initial Norway test of the packaged candidate
 was refused by the storage guard; later checkout tests passed on Norway.
 
 API reference for the released crates is available on docs.rs:
-[`patamaps-core`](https://docs.rs/patamaps-core/0.1.0/patamaps_core/)
-and [`patamaps-contracts`](https://docs.rs/patamaps-contracts/0.1.0/patamaps_contracts/).
+[`patamaps-core`](https://docs.rs/patamaps-core/0.1.1/patamaps_core/)
+and [`patamaps-contracts`](https://docs.rs/patamaps-contracts/0.1.1/patamaps_contracts/).
 
 The published `0.1.0` archives contain legacy-only test targets that are not
 feature-gated. Running the archive's entire test suite directly with
 `--no-default-features --tests` can fail to compile those targets. Normal Cargo
-dependency builds do not run dependency tests, and the native-only registry
-consumer passed. The repository checkout gates those tests for a future release.
+dependency builds do not run dependency tests. The `0.1.1` patch gates those
+tests; [released-package checks](../acceptance/library/crates-io-0.1.1-20261210.json)
+passed with default features disabled.
 
 ## Run the checkout examples
 

@@ -11,12 +11,12 @@ correspondences in memory. Add the released library to a Rust 1.99 or newer appl
 
 ```toml
 [dependencies]
-patamaps-core = { version = "0.1.0", default-features = false }
+patamaps-core = { version = "0.1.1", default-features = false }
 ```
 
 The [Rust library guide](docs/guides/rust-library.md) explains how to create,
 check, query, and edit a graph and links to a complete executable example.
-Both library crates are published at version `0.1.0`. Cargo needs network access
+Both library crates are published at version `0.1.1`. Cargo needs network access
 for an initial fetch, but graph operations do not require a CLI or service.
 
 ## Optional compiler and historical capability record

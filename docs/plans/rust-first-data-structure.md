@@ -59,8 +59,8 @@ relation definitions or explicit provenance are required.
 5. **Docs and release.** Make the library-first guide the primary entry point,
    clearly distinguish optional tools, document versioned migration, and
    publish only after independent package and consumer verification. Version
-   `0.1.0` was published and verified as recorded below; future releases are
-   separate actions.
+   `0.1.0` and the `0.1.1` test-target fix were published and verified;
+   future releases are separate actions.
 
 ## Execution and reporting
 
@@ -122,6 +122,11 @@ patamaps-core --no-default-features --jobs 2`). The generated `CheckedGraph`
 page contained the new check, incident and trace descriptions. Rustdoc emitted
 the existing debug-strip and unused legacy helper warnings; the build passed.
 The published `0.1.0` documentation is unchanged until a future release.
+
+The [`0.1.1` patch release](../acceptance/library/crates-io-0.1.1-20261210.json)
+fixes the published legacy test-target feature boundary. Cargo verified both
+packages before publication; fresh registry consumers and the released archives'
+native-only tests passed on Norway. Existing Cargo and target caches were reused.
 
 ## Parity evidence boundary
 
