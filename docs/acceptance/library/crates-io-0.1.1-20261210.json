@@ -1,0 +1,29 @@
+{
+  "status": "published-and-verified",
+  "localDate": "2026-12-10",
+  "sourceCommit": "c8839ab904a15fe540631178cc9e27e926abc94a",
+  "crates": [
+    {
+      "name": "patamaps-contracts",
+      "version": "0.1.1",
+      "sha256": "4770db9adf5dc55fd817b1ef69b899a9df4391845b8bc33d01ea5afb43371955"
+    },
+    {
+      "name": "patamaps-core",
+      "version": "0.1.1",
+      "sha256": "0090b8dcb708a83abb8037d6f53b3cfb5fed16f28db9620cf3d6e1338dd199e1"
+    }
+  ],
+  "publication": "Cargo publish --locked with package verification enabled, contracts before core.",
+  "preflight": "On Norway, contracts default and native-only tests, core native-only tests, and default legacy-pack tests passed; existing target reused.",
+  "registryVerification": {
+    "status": "passed",
+    "consumers": "Fresh standalone manifests resolved both exact 0.1.1 registry crates and ran the graph example with default and native-only features.",
+    "releasedCrateTests": "cargo test --locked --offline --no-default-features --tests against both downloaded registry source packages: 8 contracts tests and 63 core tests passed.",
+    "cache": "Existing Cargo source and target caches reused.",
+    "reservationReleased": true
+  },
+  "retainedFailures": "Initial 1.5 GB preflight and 1 GB post-publication verification were refused before Cargo because retention headroom was insufficient; subsequent guarded runs passed.",
+  "warnings": "Norway rust-objcopy could not load libLLVM for debug-symbol stripping in some builds; commands exited zero.",
+  "limits": "No fully cold download or target build was performed for 0.1.1; compatibility and applications beyond the specified tests are not claimed."
+}

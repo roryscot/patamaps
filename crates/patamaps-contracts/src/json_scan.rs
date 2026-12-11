@@ -35,6 +35,7 @@ fn scan(bytes: &[u8], max_depth: usize, legacy: bool) -> Result<bool, ContractEr
 // Render legacy file-loader syntax findings from the existing grammar checker.
 // These templates are exercised by frozen Node 22 observations; unfamiliar
 // causes retain an explicit native finding, not a fabricated matching message.
+#[cfg(feature = "legacy-compat")]
 pub(crate) fn legacy_syntax_message(text: &str, error: &serde_json::Error) -> String {
     let raw = error.to_string();
     let suffix = format!(" at line {} column {}", error.line(), error.column());

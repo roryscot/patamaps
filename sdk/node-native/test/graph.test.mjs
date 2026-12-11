@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CheckedGraph, GraphCheckError } from '../index.mjs';
+
+const draft = () => ({
+  schemaVersion: '0.1.0', documentType: 'graph', id: 'urn:example:graph', namespace: 'example',
+  entities: [{id: 'urn:example:one', kind: 'concept'}], mappings: [], authorities: []
+});
+
+test('checked graphs support lookup, traversal and immutable edits', () => {
+  const graph = new CheckedGraph(draft());
+  assert.equal(graph.entity('urn:example:one').kind, 'concept');
+  assert.equal(graph.entity('urn:example:missing'), null);
+  assert.deepEqual(graph.trace('urn:example:one'), [{entityId: 'urn:example:one', depth: 0}]);
+  const changed = graph.tryEdit(d => d.entities.push({id:'urn:example:two', kind:'concept'}));
+  assert.equal(graph.entity('urn:example:two'), null);
+  assert.equal(changed.entity('urn:example:two').kind, 'concept');
+  assert.notEqual(changed.digest, graph.digest);
+});
+
+test('invalid edits surface issues and leave the original usable', () => {
+  const graph = new CheckedGraph(draft());
+  assert.throws(() => graph.tryEdit(d => d.entities.push(d.entities[0])), error =>
+    error instanceof GraphCheckError && error.issues.some(issue => issue.code === 'DUPLICATE_ID'));
+  assert.equal(graph.entity('urn:example:one').kind, 'concept');
+  assert.throws(() => graph.trace('urn:example:one', {maxDepth: 65}), RangeError);
+});
+
+test('relation packs support lookup and directional traversal', () => {
+  const document = draft();
+  document.entities.push({id: 'urn:example:two', kind: 'concept'});
+  document.mappings.push({id: 'urn:example:link', relation: 'example:links',
+    sources: ['urn:example:one'], targets: ['urn:example:two'],
+    cardinality: 'one-to-one', lossiness: 'unknown',
+    provenance: {status: 'declared', assertedBy: 'example-owner'}});
+  const pack = {schemaVersion: '0.1.0', documentType: 'relation-pack',
+    id: 'urn:example:relations', version: '1',
+    relations: [{id: 'example:links', cyclePolicy: 'forbid'}]};
+  const graph = new CheckedGraph(document, [pack]);
+  assert.equal(graph.mapping('urn:example:link').relation, 'example:links');
+  assert.equal(graph.mappingsForRelation('example:links').length, 1);
+  assert.equal(graph.incident('urn:example:one').length, 1);
+  assert.deepEqual(graph.trace('urn:example:one', {direction: 'outgoing'}).map(v => v.entityId),
+    ['urn:example:one', 'urn:example:two']);
+});

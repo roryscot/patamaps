@@ -224,6 +224,7 @@ pub fn parse_value_with_limits(bytes: &[u8], limits: JsonLimits) -> Result<Value
 
 /// Used only after grammar checking and reversible UTF-16 projection in the
 /// read-only legacy pack profile. Ordinary typed/JCS parsing stays strict.
+#[cfg(feature = "legacy-compat")]
 pub(crate) fn parse_last_wins_value(
     bytes: &[u8],
     limits: JsonLimits,

@@ -1,0 +1,91 @@
+{
+  "status": "published-and-registry-consumer-passed",
+  "date": "2026-12-09",
+  "crates": [
+    {
+      "name": "patamaps-contracts",
+      "version": "0.1.0",
+      "checksum": "42372cba24ad2aa2f4c01a35e8d4cbcb90fc47cb92c44f3332665dcd7ab723ce"
+    },
+    {
+      "name": "patamaps-core",
+      "version": "0.1.0",
+      "checksum": "6185e505b54f0db8f2eaad9f650d0f711973a7094eea543aa0abdf5d78a36d10"
+    }
+  ],
+  "commands": [
+    "cargo publish --locked --no-verify -p patamaps-contracts",
+    "cargo publish --locked --no-verify -p patamaps-core",
+    "cargo generate-lockfile",
+    "cargo run --locked --jobs 2"
+  ],
+  "consumer": "Fresh manifest with both exact registry dependencies, default features disabled; example created, validated, queried and edited a graph.",
+  "environment": "Norway x86_64, Rust 1.99; existing Cargo and target caches reused.",
+  "warnings": [
+    "Cargo warned that serde 1.0.229, serde_core 1.0.229 and serde_derive 1.0.229 in the workspace lockfile were yanked.",
+    "rust-objcopy could not load libLLVM for debug stripping; consumer completed successfully."
+  ],
+  "limitations": "Publish used --no-verify; earlier source and extracted-package consumers passed. The fresh-target registry consumer reused downloaded Cargo sources; no fully cold download is established.",
+  "failures": "Initial contracts guard lacked Docker socket; initial core guard volume query timed out. Both failed before upload; subsequent guarded attempts published successfully.",
+  "registryConsumerReservation": "700492d8-5be9-44c5-8793-0766972f6720",
+  "registryConsumerSerdeResolution": {
+    "serde": "1.0.230",
+    "serde_core": "1.0.230",
+    "serde_derive": "1.0.230",
+    "evidence": "Fresh registry consumer Cargo.lock; yanked 1.0.229 warnings concerned the publishing workspace lockfile."
+  },
+  "defaultFeatureRegistryConsumer": {
+    "status": "passed",
+    "commands": [
+      "cargo generate-lockfile",
+      "cargo run --locked --jobs 2"
+    ],
+    "source": "Both 0.1.0 crates resolved from crates.io with checksums matching the native-only consumer.",
+    "result": "Graph example created, checked, queried and edited a graph.",
+    "reservationId": "346c5058-df64-420a-95cb-0207c8d3c067",
+    "reservationReleased": true,
+    "warning": "rust-objcopy could not load libLLVM for debug stripping; the program ran successfully.",
+    "limits": "Reused existing Cargo and target caches; legacy-specific API behavior was not exercised by this example."
+  },
+  "freshTargetAttempt": {
+    "status": "incomplete-guard-stopped",
+    "configuration": "New registry consumer and target; cached registry sources, native-only, 500 MB growth allowance.",
+    "result": "Both crates resolved from crates.io; compilation started but the shared-pool growth guard stopped the run. The cause of observed pool growth was not established.",
+    "reservationId": "820fa29e-2d7e-44e4-a8af-414f18305d55",
+    "reservationReleased": true,
+    "recovery": "Three preflight and three locked recovery snapshots confirmed the owned group absent and no matching processes, files, or containers; the unrelated running container remained untouched.",
+    "warning": "Guard reported EPERM during process-group check; failure and partial outputs preserved.",
+    "limits": "This attempt does not establish a fresh-target build pass; earlier cached-target registry consumers passed."
+  },
+  "freshTargetRetry": {
+    "status": "passed",
+    "features": "default-features=false",
+    "commands": [
+      "cargo generate-lockfile",
+      "cargo run --locked --jobs 2"
+    ],
+    "source": "Both crates resolved from crates.io at version 0.1.0; registry source caches reused, compiled target directory new.",
+    "result": "Graph example created, checked, queried and edited a graph.",
+    "reservationBytes": 1500000000,
+    "reservationId": "ff402baa-576b-4eb5-ba88-c02611352184",
+    "reservationReleased": true,
+    "warning": "rust-objcopy could not load libLLVM for debug stripping; build and execution passed.",
+    "limitations": "Not a fully cold network download, benchmark, or legacy-specific API test; earlier failed attempt preserved."
+  },
+  "nativeOnlyDependencyInspection": {
+    "command": "cargo tree --locked --offline --prefix none",
+    "consumer": "Published 0.1.0 registry crates, default features disabled for both, fresh-target consumer lockfile.",
+    "result": "The resolved tree included serde, serde_json, canonicalization, sha2, thiserror and time. It did not include jsonschema or icu_collator.",
+    "limitations": "One resolved dependency graph; Cargo feature unification from other application dependencies may enable legacy compatibility."
+  },
+  "networkAndWriteDeniedRuntime": {
+    "status": "passed",
+    "host": "Norway macOS x86_64",
+    "consumer": "Existing fresh-target native-only registry consumer built against both published 0.1.0 crates.",
+    "command": "sandbox-exec -p (version 1)(allow default)(deny network*)(deny file-write*) <consumer executable>",
+    "exitCode": 0,
+    "output": "independent Rust consumer checked and edited its graph",
+    "limits": "This checks the example at runtime with network and filesystem writes denied; it does not deny filesystem reads or establish behavior for every API.",
+    "denialControls": "The same sandbox profile denied an exclusive temporary-file creation and a loopback TCP connection, both with errno 1 (EPERM)."
+  }
+}

@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_contracts::{
     COMPATIBILITY_JSON_LIMITS, LegacyOrderedJson as J, LegacyReadOnlyJson, byte_digest,
 };
@@ -7,8 +9,8 @@ use serde_json::{Value, json};
 #[test]
 fn original_uncertainty_and_budget_controls_run_in_the_native_library() {
     let corpora: [&[u8]; 2] = [
-        include_bytes!("../../../fixtures/parity/uncertainty-risk-controls.json"),
-        include_bytes!("../../../fixtures/parity/uncertainty-risk-assessment-controls.json"),
+        include_bytes!("../package-data/fixtures/parity/uncertainty-risk-controls.json"),
+        include_bytes!("../package-data/fixtures/parity/uncertainty-risk-assessment-controls.json"),
     ];
     let mut checked = 0;
     for (index, bytes) in corpora.into_iter().enumerate() {
