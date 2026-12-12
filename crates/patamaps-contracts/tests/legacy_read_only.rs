@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_contracts::{COMPATIBILITY_JSON_LIMITS, LegacyReadOnlyJson as Data};
 #[test]
 fn generated_read_only_values_preserve_numeric_enumeration_and_utf16() {

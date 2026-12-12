@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_core::{LegacyGraphRequest, legacy_graph_request};
 use serde_json::{Value, json};
 

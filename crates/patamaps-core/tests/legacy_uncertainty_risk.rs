@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_contracts::{
     COMPATIBILITY_JSON_LIMITS, LegacyOrderedJson as J, LegacyReadOnlyJson, byte_digest,
 };

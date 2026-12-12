@@ -7,6 +7,7 @@ pub const MAX_MAPPINGS: usize = 100_000;
 pub const MAX_AUTHORITIES: usize = 1_024;
 pub const MAX_ENDPOINTS: usize = 1_000_000;
 pub const MAX_RELATIONS: usize = 4_096;
+pub(crate) const MAX_PACKS: usize = 64;
 pub const MAX_ISSUES: usize = 1_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -43,6 +44,18 @@ impl Issue {
 #[derive(Debug, thiserror::Error)]
 #[error("candidate rejected with {} issue(s)", .0.len())]
 pub struct CheckError(pub Vec<Issue>);
+
+impl CheckError {
+    /// Borrows the validation issues without consuming the error.
+    pub fn issues(&self) -> &[Issue] {
+        &self.0
+    }
+
+    /// Returns the validation issues, consuming the error.
+    pub fn into_issues(self) -> Vec<Issue> {
+        self.0
+    }
+}
 
 impl From<ContractError> for CheckError {
     fn from(error: ContractError) -> Self {
@@ -254,6 +267,10 @@ pub struct CheckedGraph {
 }
 
 impl CheckedGraph {
+    /// Validates a draft graph against its relation packs and builds checked indexes.
+    ///
+    /// Validation errors are returned as [`CheckError`]. Checking does not grant
+    /// policy admission or authority.
     pub fn check(document: GraphDocument, packs: Vec<RelationPack>) -> Result<Self, CheckError> {
         Self::check_internal(document, packs, None)
     }
@@ -280,7 +297,7 @@ impl CheckedGraph {
             || document.mappings.len() > MAX_MAPPINGS
             || document.authorities.len() > MAX_AUTHORITIES
             || endpoints > MAX_ENDPOINTS
-            || packs.len() > 64
+            || packs.len() > MAX_PACKS
             || packs.iter().map(|p| p.relations.len()).sum::<usize>() > MAX_RELATIONS
             || document.authorities.iter().any(|a| a.facts.len() > 128)
         {
@@ -887,9 +904,22 @@ impl CheckedGraph {
         Ok(count != indegree.len())
     }
 
+    /// Applies an edit to a cloned draft and checks it using the same relation packs.
+    ///
+    /// The original checked graph remains available if validation fails. The
+    /// closure edits draft records, so it cannot grant admission or authority.
+    /// This clones and rechecks the graph; it is not an incremental update.
+    pub fn try_edit(&self, edit: impl FnOnce(&mut GraphDocument)) -> Result<Self, CheckError> {
+        let mut draft = self.document.clone();
+        edit(&mut draft);
+        Self::check(draft, self.packs.clone())
+    }
+
+    /// Returns the checked document as an immutable borrow.
     pub fn document(&self) -> &GraphDocument {
         &self.document
     }
+    /// Returns the relation packs used to check this graph.
     pub fn packs(&self) -> &[RelationPack] {
         &self.packs
     }
@@ -910,17 +940,35 @@ impl CheckedGraph {
     pub fn issues(&self) -> &[Issue] {
         &self.issues
     }
+    /// Looks up an entity by its exact identifier.
     pub fn entity(&self, id: &str) -> Option<&Entity> {
         self.entities.get(id).map(|&i| &self.document.entities[i])
     }
+    /// Looks up a mapping by its exact identifier.
     pub fn mapping(&self, id: &str) -> Option<&Mapping> {
         self.mappings.get(id).map(|&i| &self.document.mappings[i])
     }
+    /// Looks up a relation in the checked packs by its exact identifier.
     pub fn relation(&self, id: &str) -> Option<&Relation> {
         self.relations
             .get(id)
             .map(|&(pi, ri)| &self.packs[pi].relations[ri])
     }
+    /// Returns mappings with this relation in document order.
+    ///
+    /// An unknown or unused relation returns an empty iterator. Results borrow
+    /// the checked graph; no mappings are cloned.
+    pub fn mappings_for_relation(&self, relation: &str) -> impl Iterator<Item = &Mapping> {
+        self.by_relation
+            .get(relation)
+            .into_iter()
+            .flatten()
+            .map(|&i| &self.document.mappings[i])
+    }
+
+    /// Returns incident mappings in document order, each mapping at most once.
+    ///
+    /// An unknown identifier returns an empty iterator.
     pub fn incident(&self, id: &str) -> impl Iterator<Item = &Mapping> {
         self.incident
             .get(id)
@@ -986,6 +1034,11 @@ impl CheckedGraph {
         }
     }
 
+    /// Traverses reachable entities breadth-first in the selected direction.
+    ///
+    /// A known start is included at depth zero; an unknown start returns an
+    /// empty vector. An empty relation filter permits all relations. Depths
+    /// above 64 return an error. Each returned entity is visited at most once.
     pub fn trace(
         &self,
         start: &str,

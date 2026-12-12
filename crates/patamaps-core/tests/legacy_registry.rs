@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_core::{LegacyRegistryRequest, legacy_registry_request};
 use serde_json::{Value, json};
 

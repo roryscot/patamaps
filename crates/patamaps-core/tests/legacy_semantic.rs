@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_contracts::byte_digest;
 use patamaps_core::{LegacyWorkspaceRequest, legacy_viability_request};
 use serde_json::{Value, json};

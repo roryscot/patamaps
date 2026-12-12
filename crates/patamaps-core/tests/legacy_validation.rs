@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-compat")]
+
 use patamaps_contracts::RelationPack;
 use patamaps_core::{RelationRegistry, validate_legacy_document, validate_legacy_document_shape};
 use serde_json::Value;
