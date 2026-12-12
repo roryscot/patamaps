@@ -20,7 +20,10 @@ It returns detached JavaScript records and immutable checked snapshots. Failed
 edits throw `GraphCheckError` and leave the original graph unchanged. Checking
 is not admission, authorization, or proof of a record's truth. Methods execute
 synchronously on the Node event loop; large graphs can block it. Native JSON
-input limits and validation still apply.
+input limits and validation still apply. Inputs must contain plain JSON values:
+non-finite numbers, undefined values, sparse arrays, symbols, functions, bigint,
+class instances, accessors and cycles are rejected instead of silently changing
+or dropping them during JSON conversion. Explicit JSON null is preserved.
 
 ```js
 import { CheckedGraph } from 'patamaps-node-draft';

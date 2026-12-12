@@ -23,9 +23,46 @@ function checked(operation) {
 }
 
 function encode(value) {
-  const result = JSON.stringify(value);
-  if (result === undefined) throw new TypeError('Expected JSON-compatible graph data');
-  return result;
+  // JSON.stringify silently turns non-finite numbers into null and omits
+  // unsupported values. Refuse that conversion before it reaches Rust.
+  const pending = [value];
+  const seen = new WeakSet();
+  while (pending.length) {
+    const item = pending.pop();
+    if (item === null || typeof item === 'string' || typeof item === 'boolean') continue;
+    if (typeof item === 'number') {
+      if (!Number.isFinite(item)) throw new TypeError('Graph data requires finite JSON numbers');
+      continue;
+    }
+    if (typeof item !== 'object') throw new TypeError('Graph data must contain only JSON values');
+    if (seen.has(item)) continue;
+    seen.add(item);
+    const array = Array.isArray(item);
+    const prototype = Object.getPrototypeOf(item);
+    if ((array && prototype !== Array.prototype) ||
+        (!array && prototype !== Object.prototype && prototype !== null)) {
+      throw new TypeError('Graph data requires plain JSON objects');
+    }
+    const descriptors = Object.getOwnPropertyDescriptors(item);
+    const keys = Reflect.ownKeys(descriptors);
+    if (array) {
+      const members = keys.filter(key => key !== 'length');
+      if (members.length !== item.length || members.some((key, index) => key !== String(index))) {
+        throw new TypeError('Graph data requires dense arrays without extra properties');
+      }
+    }
+    for (const key of keys) {
+      if (array && key === 'length') continue;
+      if (typeof key !== 'string') throw new TypeError('Graph data cannot have symbol keys');
+      const descriptor = descriptors[key];
+      if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+        throw new TypeError('Graph data requires enumerable data properties');
+      }
+      pending.push(descriptor.value);
+    }
+  }
+  // Cycles still produce the ordinary JSON.stringify TypeError.
+  return JSON.stringify(value);
 }
 
 const fromNative = Symbol('fromNative');
