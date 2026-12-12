@@ -43,3 +43,30 @@ native graph contract. Mapping and validating that output is separate work.
 
 The draft addon builds against the Rust library in this checkout. Its Cargo
 lockfile records the local development version; it is not an npm release.
+
+## Pack for a local consumer
+
+From the Patamaps checkout, after building the addon for the target machine,
+use the generated N-API output directory to make an offline tarball. The output directory must not exist; the
+packer preserves it and never removes existing files. It accepts exactly one
+platform-specific native binary.
+
+```sh
+node scripts/pack-local.mjs /path/to/generated-native /path/to/new-output
+# In an independent project:
+npm install /path/to/new-output/artifacts/patamaps-node-draft-0.1.0.tgz
+```
+
+The tarball contains only that binary target. The current checked example has
+been tested on macOS Intel with Node 22 and 24; other targets require their own
+build and verification. The package exposes ESM imports; CommonJS `require` of
+the package is not currently supported. This is a private draft, not a published
+npm package.
+
+## Optional synthetic projection
+
+`examples/advocates-synthetic.mjs` demonstrates a disposable, checked graph
+from synthetic records and references. It does not write application data,
+make authorization decisions, or establish the truth of an evidence claim.
+The owning application remains authoritative. This example is not a production
+integration.
