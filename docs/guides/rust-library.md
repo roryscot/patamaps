@@ -10,6 +10,10 @@ For a published dependency, add:
 patamaps-core = { version = "0.1.1", default-features = false }
 ```
 
+The latest published release is `0.1.1`. The checkout crates use
+`0.1.2-dev.0`: main contains further source differences and is not the
+byte-identical published release. This development version is not published.
+
 The checkout example in `crates/patamaps-core/examples/in_memory_graph.rs`
 constructs graph records, declares a relation, checks the resulting graph, and
 queries it. Checked graphs validate the graph contract; they do not grant

@@ -40,3 +40,6 @@ The existing `sdk/typescript` package remains the separate legacy CLI-backed
 compatibility SDK. The optional Next.js App Router discovery adapter remains in
 `adapters/discovery`; its legacy output is not automatically treated as the
 native graph contract. Mapping and validating that output is separate work.
+
+The draft addon builds against the Rust library in this checkout. Its Cargo
+lockfile records the local development version; it is not an npm release.
